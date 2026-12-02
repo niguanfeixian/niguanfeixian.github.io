@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"niguanfeixian.github.io","root":"/","scheme":"Pisces","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":false,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":false,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}}};
+  </script>
+
+  <meta name="description" content="ROS是什么？ROS（Robot Operating System，机器人操作系统）并不是传统意义上的操作系统（如Windows或Linux），而是运行在操作系统之上的中间件框架 (middleware framework)。它提供了硬件抽象 (hardware abstraction)、设备驱动 (device drivers)、进程间通信 (inter-process communicatio">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ROS2学习（一）">
+<meta property="og:url" content="https://niguanfeixian.github.io/2026/12/02/ROS2%E5%AD%A6%E4%B9%A0%EF%BC%88%E4%B8%80%EF%BC%89/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="ROS是什么？ROS（Robot Operating System，机器人操作系统）并不是传统意义上的操作系统（如Windows或Linux），而是运行在操作系统之上的中间件框架 (middleware framework)。它提供了硬件抽象 (hardware abstraction)、设备驱动 (device drivers)、进程间通信 (inter-process communicatio">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://niguanfeixian.github.io/%5Cimages%5Cimage-20261201150933255.png">
+<meta property="og:image" content="https://niguanfeixian.github.io/%5Cimages%5Cimage-20261201150324867.png">
+<meta property="article:published_time" content="2026-12-02T01:19:55.000Z">
+<meta property="article:modified_time" content="2026-12-02T01:27:18.228Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://niguanfeixian.github.io/%5Cimages%5Cimage-20261201150933255.png">
+
+<link rel="canonical" href="https://niguanfeixian.github.io/2026/12/02/ROS2%E5%AD%A6%E4%B9%A0%EF%BC%88%E4%B8%80%EF%BC%89/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+<script type="text/javascript" id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+  <title>ROS2学习（一） | Hexo</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">Hexo</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+  </ul>
+</nav>
+
+
+
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://niguanfeixian.github.io/2026/12/02/ROS2%E5%AD%A6%E4%B9%A0%EF%BC%88%E4%B8%80%EF%BC%89/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="John Doe">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Hexo">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          ROS2学习（一）
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-12-02 09:19:55 / 修改时间：09:27:18" itemprop="dateCreated datePublished" datetime="2026-12-02T09:19:55+08:00">2026-12-02</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分类于</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ROS2/" itemprop="url" rel="index"><span itemprop="name">ROS2</span></a>
+                </span>
+            </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <h2 id="ROS是什么？"><a href="#ROS是什么？" class="headerlink" title="ROS是什么？"></a>ROS是什么？</h2><p>ROS（Robot Operating System，机器人操作系统）并不是传统意义上的操作系统（如Windows或Linux），而是运行在操作系统之上的<strong>中间件框架</strong> (middleware framework)。它提供了硬件抽象 (hardware abstraction)、设备驱动 (device drivers)、进程间通信 (inter-process communication)、包管理 (package management) 等功能，使开发者能够专注于机器人应用逻辑的开发，而无需从零开始实现底层功能。</p>
+<p>ROS的核心设计理念包括：</p>
+<ul>
+<li><strong>点对点通信</strong> (Peer-to-Peer)：各节点之间直接通信，避免单点瓶颈</li>
+<li><strong>多语言支持</strong> (Multi-language Support)：支持C++、Python等多种编程语言</li>
+<li><strong>工具丰富</strong> (Rich Tooling)：提供可视化、调试、仿真等大量开发工具</li>
+<li><strong>开源免费</strong> (Open Source)：采用BSD许可证，可自由使用和修改</li>
+<li><strong>社区驱动</strong> (Community-driven)：拥有庞大的全球开发者社区</li>
+</ul>
+<h2 id="ROS1和ROS2之间的区别是什么？"><a href="#ROS1和ROS2之间的区别是什么？" class="headerlink" title="ROS1和ROS2之间的区别是什么？"></a>ROS1和ROS2之间的区别是什么？</h2><p><img src="/%5Cimages%5Cimage-20261201150933255.png" alt="image-20261201150324867"></p>
+<p>ROS2是一个全新的机器人操作系统，在借鉴ROS1成功经验的基础上，对系统架构和软件代码全部进行了重新设计和实现。与ROS1相比，体现在以下几点：</p>
+<ol>
+<li>架构的颠覆：ROS1架构下，所有节点需要使用Master进行管理，一旦它出问题，整个系统就面临宕机的风险。而ROS2使用基于DDS的Discovery机制，为所有节点的通信提供可靠保障。</li>
+<li>API的重新设计：ROS1原有的接口已经无法满足需求，ROS2结合C++最新标准和Python3语言特性，设计了更具通用性的API。</li>
+<li>编译系统的升级：ROS1中使用的rosbuild和catkin问题诸多，尤其是针对代码较多的大项目以及Python编写的项目，编译、链接经常会出错，ROS2对这些问题也进行了优化，重新优化后的编译系统叫做ament和colcon。</li>
+</ol>
+<h2 id="ROS2中常用的Linux命令有哪些？"><a href="#ROS2中常用的Linux命令有哪些？" class="headerlink" title="ROS2中常用的Linux命令有哪些？"></a>ROS2中常用的Linux命令有哪些？</h2><p><strong>cd</strong></p>
+<ul>
+<li>语法：cd &lt;目录路径&gt;</li>
+<li>功能：改变工作目录。若没有指定“目录路径”，则回到用户的主目录</li>
+</ul>
+<p><strong>pwd</strong></p>
+<ul>
+<li>语法：pwd</li>
+<li>功能：此命令显示出当前工作目录的绝对路径</li>
+</ul>
+<p><strong>mkdir</strong></p>
+<ul>
+<li>语法：mkdir [选项] &lt;目录名称&gt;</li>
+<li>功能：创建一个目录&#x2F;文件夹</li>
+</ul>
+<p><strong>sudo</strong></p>
+<ul>
+<li>语法：sudo [选项] [指令]</li>
+<li>功能：以系统管理员权限来执行指令</li>
+</ul>
+<h2 id="ROS2系统架构"><a href="#ROS2系统架构" class="headerlink" title="ROS2系统架构"></a>ROS2系统架构</h2><p>ROS 2的系统架构可以分为5层：操作系统层、DDS实现层、DDS接口层、ROS 2客户端层和应用层。</p>
+<ol>
+<li>操作系统层：ROS 2是基于Linux、Windows和macOS系统建立的，这一层为ROS 2提供了各种基础硬件的驱动，比如网卡驱动、常用USB驱动和常用摄像头驱动等。</li>
+<li>DDS实现层：ROS2的核心通信是采用第三方的通信组件即**数据分发服务（Data Distribution Service, DDS）**来实现的，它基于实时发布订阅协议（Real-time Publish-Subscribe, RTPS）来实现数据分发。</li>
+<li>DDS接口层：因为要支持不同厂家的DDS，同时又需要对外保持一致，所以ROS 2定义了RMW（ROS Middleware Interface, ROS中间件接口），再由不同DDS进行实现，为ROS 2客户端层提供统一的调用接口。举例来说，DDS接口层类似于USB接口的标准，而DDS实现层就是不同厂家根据标准生产的USB设备。</li>
+<li>ROS2客户端层：它提供了不同编程语言的ROS 2客户端库(ROS 2Client Library, RCL)，使用这些库提供的接口，可以完成对ROS 2核心功能的调用，如话题、服务、参数和动作通信机制。</li>
+<li>应用层：所有基于RCL开发的程序都属于应用层，比如海龟模拟器和ROS QT工具就都是基于这一层的。</li>
+</ol>
+<p><img src="/%5Cimages%5Cimage-20261201150324867.png" alt="image-20261201150324867"></p>
+<h2 id="ROS中的专业术语"><a href="#ROS中的专业术语" class="headerlink" title="ROS中的专业术语"></a>ROS中的专业术语</h2><ul>
+<li><strong>节点 (Nodes)</strong>：节点是ROS中最基本的计算单元。每个节点通常负责一个特定的功能，例如控制电机、处理传感器数据或执行路径规划。通过将功能分散到多个节点中，系统具有更好的模块化和容错能力。</li>
+<li><strong>话题 (Topics)</strong>：话题是节点之间进行异步通信的命名通道。一个节点可以向话题发布 (publish) 消息，其他节点可以订阅 (subscribe) 该话题来接收消息。话题采用发布-订阅 (publish-subscribe) 模式，适用于传感器数据流等连续数据传输场景。</li>
+<li><strong>服务 (Services)</strong>：服务提供了一种同步的请求-响应 (request-response) 通信机制。一个节点作为服务端 (server) 提供服务，另一个节点作为客户端 (client) 发送请求并等待响应。服务适用于需要确认结果的短暂交互，例如查询机器人状态。</li>
+<li><strong>动作 (Actions)</strong>：动作是一种用于长时间运行任务的通信机制，它结合了话题和服务的特点。动作允许客户端发送目标 (goal)，服务端在执行过程中提供反馈 (feedback)，并在完成时返回结果 (result)。典型应用场景包括导航到目标点、执行机械臂运动等。</li>
+<li><strong>消息 (Messages)</strong>：消息是节点之间传输的数据结构，使用<code>.msg</code>文件定义。ROS提供了大量标准消息类型，如<code>geometry_msgs/Twist</code>（速度指令）和<code>sensor_msgs/Image</code>（图像数据）。</li>
+</ul>
+<p>参考资料</p>
+<p>[1] <a target="_blank" rel="noopener" href="https://yfrobotics.github.io/robowiki-cn/ros/">ROS (机器人操作系统) - 云飞机器人中文维基</a></p>
+<p>[2] <a target="_blank" rel="noopener" href="https://book.guyuehome.com/ROS2/1.%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/1.2_ROS2%E5%AF%B9%E6%AF%94ROS1/">ROS2对比ROS1 - 图书资源</a></p>
+<p>[3] 《ROS2机器人开发：从入门到实践》第一章</p>
+<p>​    </p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/2026/11/11/RK3588%E9%83%A8%E7%BD%B2%E7%A4%BA%E4%BE%8B%EF%BC%88%E4%B8%80%EF%BC%89YOLOv11/" rel="prev" title="RK3588部署示例（一）YOLOv11">
+      <i class="fa fa-chevron-left"></i> RK3588部署示例（一）YOLOv11
+    </a></div>
+      <div class="post-nav-item"></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#ROS%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">ROS是什么？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ROS1%E5%92%8CROS2%E4%B9%8B%E9%97%B4%E7%9A%84%E5%8C%BA%E5%88%AB%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">ROS1和ROS2之间的区别是什么？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ROS2%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84Linux%E5%91%BD%E4%BB%A4%E6%9C%89%E5%93%AA%E4%BA%9B%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">ROS2中常用的Linux命令有哪些？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ROS2%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84"><span class="nav-number">4.</span> <span class="nav-text">ROS2系统架构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ROS%E4%B8%AD%E7%9A%84%E4%B8%93%E4%B8%9A%E6%9C%AF%E8%AF%AD"><span class="nav-number">5.</span> <span class="nav-text">ROS中的专业术语</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">John Doe</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">9</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">1</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">John Doe</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://pisces.theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+      
+
+<script>
+  if (typeof MathJax === 'undefined') {
+    window.MathJax = {
+      loader: {
+        source: {
+          '[tex]/amsCd': '[tex]/amscd',
+          '[tex]/AMScd': '[tex]/amscd'
+        }
+      },
+      tex: {
+        inlineMath: {'[+]': [['$', '$']]},
+        tags: 'ams'
+      },
+      options: {
+        renderActions: {
+          findScript: [10, doc => {
+            document.querySelectorAll('script[type^="math/tex"]').forEach(node => {
+              const display = !!node.type.match(/; *mode=display/);
+              const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display);
+              const text = document.createTextNode('');
+              node.parentNode.replaceChild(text, node);
+              math.start = {node: text, delim: '', n: 0};
+              math.end = {node: text, delim: '', n: 0};
+              doc.math.push(math);
+            });
+          }, '', false],
+          insertedScript: [200, () => {
+            document.querySelectorAll('mjx-container').forEach(node => {
+              let target = node.parentNode;
+              if (target.nodeName.toLowerCase() === 'li') {
+                target.parentNode.classList.add('has-jax');
+              }
+            });
+          }, '', false]
+        }
+      }
+    };
+    (function () {
+      var script = document.createElement('script');
+      script.src = '//cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+      script.defer = true;
+      document.head.appendChild(script);
+    })();
+  } else {
+    MathJax.startup.document.state(0);
+    MathJax.texReset();
+    MathJax.typeset();
+  }
+</script>
+
+    
+
+  
+
+</body>
+</html>
